@@ -1,7 +1,7 @@
 [project]
 name = "promptrewriters"
 description = "A couple nodes to rewrite prompts using your local LLM (or other api I guess) because copy/paste is a lot of work. Currently only for MiniMax H3 Text to Video and Ref to Video."
-version = "1.0.0"
+version = "1.0.1"
 license = "GPLv3"
 
 # classifiers = [

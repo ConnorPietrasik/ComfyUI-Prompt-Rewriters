@@ -4,6 +4,15 @@ import torch
 import base64
 from io import BytesIO
 from PIL import Image
+
+def note_cleaner(note: str):
+    if note is not None:
+        if note[-1] in ["?", ".", "!"]:
+            note += " "
+        elif note[-2] not in ["?", ".", "!"]:
+            note += ". "
+    return note
+
 class H3T2VEnhancer:
     def __init__(self):
         pass
@@ -22,6 +31,12 @@ class H3T2VEnhancer:
                     "multiline": False,
                     "default": "http://localhost:8080/v1/chat/completions"
                 }),
+                "extra_start_note": ("STRING", {
+                    "multiline": False
+                }),
+                "extra_end_note": ("STRING", {
+                    "multiline": False
+                }),
             }
         }
 
@@ -32,11 +47,14 @@ class H3T2VEnhancer:
 
     CATEGORY = "Prompt_Enhancement"
 
-    def rewrite_prompt(self, initial_prompt, llm_url="http://localhost:8080/v1/chat/completions"):
+    def rewrite_prompt(self, initial_prompt, llm_url="http://localhost:8080/v1/chat/completions", extra_start_note=None, extra_end_note=None):
+        extra_start_note = note_cleaner(extra_start_note)
+        extra_end_note = note_cleaner(extra_end_note)
+
         to_llm = [
         {
             "role": "system",
-            "content": """You are an expert AI video prompting assistant. Use the following guide to output ONLY the completed prompt based on the user's input:
+            "content": f"""You are an expert AI video prompting assistant. {"" if extra_start_note is None else extra_start_note}Use the following guide to output ONLY the completed prompt based on the user's input:
 # Video Prompt Writing Guide (T2VA)
 
 ## 1. Task Overview
@@ -163,7 +181,11 @@ integrated_multimodal_description: [Shot 1] Live-action, cinematic, a medium-wid
 overall_soundscape: Wooden shutters scrape open over a quiet street as trays clink softly inside the bakery. The doorbell rings once, followed by light footsteps and the crisp sound of bread being sliced.
 
 non_diegetic_music: A soft acoustic-guitar pattern at a moderate tempo, joined by sparse upright-bass notes and a gentle fade at the end.
-```"""
+```
+
+ADDITIONAL NOTES:
+Never use generic "the left" and "the right" directions; always be more specific like "screen left", "screen right", "to her left", "to his right", etc.
+{"" if extra_end_note is None else extra_end_note}"""
             },
             {
                 "role": "user",
@@ -193,9 +215,13 @@ class H3R2VEnhancer:
                     "multiline": False,
                     "default": "http://localhost:8080/v1/chat/completions"
                 }),
-                "ref_image_0": ("IMAGE",),
-                "ref_image_1": ("IMAGE",),
-                "ref_image_2": ("IMAGE",),
+                "ref_images": ("IMAGE",),
+                "extra_start_note": ("STRING", {
+                    "multiline": False
+                }),
+                "extra_end_note": ("STRING", {
+                    "multiline": False
+                }),
             }
         }
 
@@ -219,14 +245,9 @@ class H3R2VEnhancer:
             }
         }
 
-    def rewrite_prompt(self, initial_prompt, llm_url="http://localhost:8080/v1/chat/completions", ref_image_0 = None, ref_image_1 = None, ref_image_2 = None):
-        if ref_image_0 is not None:
-            ref_image_0 = self.tensor_to_content(ref_image_0[0])
-        if ref_image_1 is not None:
-            ref_image_1 = self.tensor_to_content(ref_image_1[0])
-        if ref_image_2 is not None:
-            ref_image_2 = self.tensor_to_content(ref_image_2[0])
-        user_content = [ x for x in [ref_image_0, ref_image_1, ref_image_2] if x is not None ]
+    def rewrite_prompt(self, initial_prompt, llm_url="http://localhost:8080/v1/chat/completions", ref_images = None, extra_start_note=None, extra_end_note=None):
+        
+        user_content = [ self.tensor_to_content(x) for x in ref_images ] if ref_images is not None else []
         user_content.append({
                         "type": "text",
                         "text": initial_prompt
@@ -235,7 +256,7 @@ class H3R2VEnhancer:
         to_llm = [
         {
             "role": "system",
-            "content": """You are an expert AI video prompting assistant specializing in full-reference mode. Any reference images will be sent to you, but assume audio / video exist elsewhere ONLY IF the user EXPLICITLY describes the references. Use the following guides to output ONLY the completed prompt based on the user's input:
+            "content": f"""You are an expert AI video prompting assistant specializing in full-reference mode. {"" if extra_start_note is None else extra_start_note}Any reference images will be sent to you, but assume audio / video exist elsewhere ONLY IF the user EXPLICITLY describes the references. Use the following guides to output ONLY the completed prompt based on the user's input:
 # Video Prompt Writing Guide (T2VA / I2VA / FL2VA / L2VA)
 
 ## 1. Prompt Structure
@@ -691,7 +712,9 @@ N/A
 
 </details>
 
-"""
+ADDITIONAL NOTES:
+Never use generic "the left" and "the right" directions; always be more specific like "screen left", "screen right", "to her left", "to his right", etc.
+{"" if extra_end_note is None else extra_end_note}"""
             },
             {
                 "role": "user",
