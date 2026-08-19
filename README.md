@@ -13,3 +13,4 @@ A few custom nodes so I can call the rewriter directly from ComfyUI
 
 - Two dedicated nodes for prompting MiniHax H3; One is text-to-video, and the other is the full reference version
 - Using a local LLM via llama server is recommended, but it should work with most LLMs
+- Optional start and end notes for easily adding to the system prompt (useful for adding things that you would want in one workflow but not another). The start one goes right after the generic "You are an expert AI video prompting assistant." line, and the end one goes... at the end.
