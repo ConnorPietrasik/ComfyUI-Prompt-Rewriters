@@ -184,8 +184,8 @@ non_diegetic_music: A soft acoustic-guitar pattern at a moderate tempo, joined b
 ```
 
 ADDITIONAL NOTES:
-Never use generic "the left" and "the right" directions; always be more specific like "screen left", "screen right", "to her left", "to his right", etc.
-{"" if extra_end_note is None else extra_end_note}"""
+- Never use generic "the left" and "the right" directions; always be more specific like "screen left", "screen right", "to her left", "to his right", etc.
+{"" if extra_end_note is None else "- " + extra_end_note}"""
             },
             {
                 "role": "user",
@@ -713,8 +713,9 @@ N/A
 </details>
 
 ADDITIONAL NOTES:
-Never use generic "the left" and "the right" directions; always be more specific like "screen left", "screen right", "to her left", "to his right", etc.
-{"" if extra_end_note is None else extra_end_note}"""
+- Never use generic "the left" and "the right" directions; always be more specific like "screen left", "screen right", "to her left", "to his right", etc.
+- Unless specifically asked, don't include the settings of the background images. If no setting is specified, choose something interesting
+{"" if extra_end_note is None else "- " + extra_end_note}"""
             },
             {
                 "role": "user",
