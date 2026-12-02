@@ -6,12 +6,45 @@ from io import BytesIO
 from PIL import Image
 
 def note_cleaner(note: str):
-    if note is not None:
+    if note is not None and note:
         if note[-1] in ["?", ".", "!"]:
             note += " "
-        elif note[-2] not in ["?", ".", "!"]:
+        elif len(note) == 1 or note[-2] not in ["?", ".", "!"]:
             note += ". "
     return note
+
+def llm_headers(api_key: str = None):
+    headers = {"Content-Type": "application/json"}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+    return headers
+
+def llm_payload(messages, model: str = None):
+    payload = {"messages": messages}
+    if model:
+        payload["model"] = model
+    return payload
+
+def llm_call(llm_url, model, api_key, messages, timeout=600):
+    where = llm_url + (f" (model: {model})" if model else "")
+    try:
+        resp = request("POST", llm_url, body=json.dumps(llm_payload(messages, model)).encode(), headers=llm_headers(api_key), timeout=timeout)
+    except Exception as e:
+        raise Exception(f"LLM request to {where} failed: {e}") from e
+
+    if not (200 <= resp.status < 300):
+        raise Exception(f"LLM request to {where} failed with HTTP {resp.status}: {resp.data.decode('utf-8', 'replace')[:1000]}")
+
+    raw = resp.data.decode('utf-8', 'replace')
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError as e:
+        raise Exception(f"LLM response from {where} was not valid JSON: {raw[:1000]}") from e
+
+    try:
+        return data["choices"][0]["message"]["content"]
+    except (KeyError, IndexError, TypeError):
+        raise Exception(f"Unexpected LLM response from {where}: expected 'choices[0].message.content', got: {raw[:1000]}")
 
 class H3T2VEnhancer:
     def __init__(self):
@@ -37,6 +70,12 @@ class H3T2VEnhancer:
                 "extra_end_note": ("STRING", {
                     "multiline": False
                 }),
+                "api_key": ("STRING", {
+                    "multiline": False
+                }),
+                "model": ("STRING", {
+                    "multiline": False
+                }),
             }
         }
 
@@ -47,7 +86,7 @@ class H3T2VEnhancer:
 
     CATEGORY = "Prompt_Enhancement"
 
-    def rewrite_prompt(self, initial_prompt, llm_url="http://localhost:8080/v1/chat/completions", extra_start_note=None, extra_end_note=None):
+    def rewrite_prompt(self, initial_prompt, llm_url="http://localhost:8080/v1/chat/completions", extra_start_note=None, extra_end_note=None, api_key=None, model=None):
         extra_start_note = note_cleaner(extra_start_note)
         extra_end_note = note_cleaner(extra_end_note)
 
@@ -193,8 +232,7 @@ ADDITIONAL NOTES:
             }
         ]
 
-        resp = request("POST", llm_url, body=json.dumps({"messages": to_llm}).encode(), headers={"Content-Type": "application/json"}, timeout=600)
-        improved_prompt = json.loads(resp.data.decode())["choices"][0]["message"]["content"]
+        improved_prompt = llm_call(llm_url, model, api_key, to_llm)
         return (improved_prompt,)
 
 class H3R2VEnhancer:
@@ -222,6 +260,12 @@ class H3R2VEnhancer:
                 "extra_end_note": ("STRING", {
                     "multiline": False
                 }),
+                "api_key": ("STRING", {
+                    "multiline": False
+                }),
+                "model": ("STRING", {
+                    "multiline": False
+                }),
             }
         }
 
@@ -245,7 +289,7 @@ class H3R2VEnhancer:
             }
         }
 
-    def rewrite_prompt(self, initial_prompt, llm_url="http://localhost:8080/v1/chat/completions", ref_images = None, extra_start_note=None, extra_end_note=None):
+    def rewrite_prompt(self, initial_prompt, llm_url="http://localhost:8080/v1/chat/completions", ref_images = None, extra_start_note=None, extra_end_note=None, api_key=None, model=None):
         
         user_content = [ self.tensor_to_content(x) for x in ref_images ] if ref_images is not None else []
         user_content.append({
@@ -723,8 +767,7 @@ ADDITIONAL NOTES:
             }
         ]
 
-        resp = request("POST", llm_url, body=json.dumps({"messages": to_llm}).encode(), headers={"Content-Type": "application/json"}, timeout=600)
-        improved_prompt = json.loads(resp.data.decode())["choices"][0]["message"]["content"]
+        improved_prompt = llm_call(llm_url, model, api_key, to_llm)
         return (improved_prompt,)
 
 

@@ -1,7 +1,7 @@
 [project]
 name = "promptrewriters"
 description = "A couple nodes to rewrite prompts using your local LLM (or other api I guess) because copy/paste is a lot of work. Currently only for MiniMax H3 Text to Video and Ref to Video."
-version = "1.0.2"
+version = "1.0.3"
 license = "GPLv3"
 
 # classifiers = [
@@ -30,6 +30,6 @@ Documentation = "https://github.com/ConnorPietrasik/ComfyUI-Prompt-Rewriters/wik
 [tool.comfy]
 PublisherId = "cpzombie"
 DisplayName = "Cpzombie's Prompt Rewriter - for MiniMax H3"
-Icon = ""
+Icon = "https://raw.githubusercontent.com/ConnorPietrasik/ComfyUI-Prompt-Rewriters/master/thumbnail.png"
 includes = []
 # "requires-comfyui" = ">=1.0.0"  # ComfyUI version compatibility

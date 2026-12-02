@@ -8,7 +8,7 @@ __all__ = [
 
 __author__ = """Connor Pietrasik"""
 __email__ = "connorgpietrasik@gmail.com"
-__version__ = "0.0.1"
+__version__ = "1.1.0"
 
 from .src.promptrewriters.nodes import NODE_CLASS_MAPPINGS
 from .src.promptrewriters.nodes import NODE_DISPLAY_NAME_MAPPINGS
